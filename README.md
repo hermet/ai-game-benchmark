@@ -8,7 +8,7 @@ A 120-second 3D space survival shooter. Defeat incoming fleets, collect energy t
 
 **[Play the WebGL demo](https://hermet.github.io/ai-game-benchmark/webgl/)**
 
-- Desktop: WASD / arrow keys to steer. Hold and drag the mouse to steer as an alternative.
+- Desktop: A/D or left/right to bank, W/S or up/down to climb/dive. Hold and drag the mouse to steer as an alternative.
 - Mobile: hold and drag on the arena. Weapons fire automatically.
 - P / Esc or the Pause button pauses the mission.
 - The Performance panel displays live rendering statistics.
@@ -19,19 +19,19 @@ Measured on the actual standalone `webgl/index.html` file (including JavaScript,
 
 | Encoding | Bytes | KiB |
 | --- | ---: | ---: |
-| Uncompressed | 49,892 | 48.72 |
-| Gzip (level 9) | 18,885 | 18.44 |
-| Brotli (quality 11) | 16,587 | 16.20 |
+| Uncompressed | 59,847 | 58.44 |
+| Gzip (level 9) | 22,483 | 21.96 |
+| Brotli (quality 11) | 19,610 | 19.15 |
 
 These are local compression measurements, not measured network transfer sizes. The optional root redirect is excluded. No external libraries, fonts, images, audio assets, WASM, packages or build step are needed.
 
 ## Implementation
 
 - Native WebGL 2.0 with GLSL ES 3.00 shaders
-- Third-person perspective camera with responsive field of view, lateral tracking and flight streaks
-- Procedurally generated 3D meshes, metallic surfaces with analytic environment reflections, textured rocky asteroids, and shader-based nebula, gas giant and stars
-- GPU instancing, dynamic local light from explosions and weapons, emissive particle sprites, multi-stage explosions and two-pass half-resolution bloom with edge-aware post-process antialiasing
-- Reflections are analytic approximations, not ray tracing or scene-reflection buffers; asteroid scenery is decorative
+- Low third-person chase camera, 3D steering and forward flight through an asteroid corridor, responsive field of view, acceleration-dependent streaks and peripheral radial blur
+- Original procedural Vesper starfighter with separate beveled armor, titanium hull, amber canopy, radiator vents, rivets, twin recessed exhaust nozzles, and distance-based mesh LOD; analytic metal reflections, textured rocky asteroids, and shader-based nebula, gas giant and stars
+- GPU instancing, dynamic local light from explosions and weapons, emissive particle sprites, turbulent procedural fire/gas plumes with sorted alpha blending, incandescent sparks, tumbling solid fragments, brief flash, fading local light and camera shake, plus two-pass half-resolution bloom with edge-aware post-process antialiasing
+- Reflections are analytic approximations, not ray tracing or scene-reflection buffers; asteroid scenery is decorative; explosion plumes are procedural sprites, not volumetric fluid dynamics
 - Variable-resolution rendering capped at 1.6× device pixel ratio and 1600 px on the longest edge
 - Three escalating waves, auto-fire with limited aim assist, weapon progression, energy and healing pickups, final boss
 - Game logic, collision detection and UI implemented in plain JavaScript and HTML/CSS
@@ -47,7 +47,7 @@ node benchmark/size.mjs
 node benchmark/smoke.cjs
 ```
 
-The smoke test exercises the JavaScript simulation using mocked WebGL/DOM calls; it does not verify shader compilation, real rendering or GPU performance. The game also exposes an opt-in browser test hook at `?test=1`.
+The smoke test exercises the JavaScript simulation using mocked WebGL/DOM calls (including simultaneous lateral and vertical steering, speed response, boss arrival, mission completion, pause and restart); it does not verify shader compilation, real rendering or GPU performance. The game also exposes an opt-in browser test hook at `?test=1`.
 
 ### Optional native shader/render validation
 

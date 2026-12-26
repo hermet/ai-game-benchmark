@@ -1,0 +1,14 @@
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const [input=path.join(__dirname,'../webgl/index.html'),output='/tmp/nebula-gl-events.json',width='1280',height='720']=process.argv.slice(2);
+const W=Number(width),H=Number(height);
+const html=fs.readFileSync(input,'utf8'),script=html.match(/<script>([\s\S]*)<\/script>/)[1];
+const C={ARRAY_BUFFER:0x8892,BLEND:0x0BE2,CLAMP_TO_EDGE:0x812F,COLOR_ATTACHMENT0:0x8CE0,COMPILE_STATUS:0x8B81,CULL_FACE:0x0B44,DEPTH_ATTACHMENT:0x8D00,DEPTH_BUFFER_BIT:0x0100,DEPTH_COMPONENT16:0x81A5,DEPTH_TEST:0x0B71,DYNAMIC_DRAW:0x88E8,FLOAT:0x1406,FRAGMENT_SHADER:0x8B30,FRAMEBUFFER:0x8D40,FRAMEBUFFER_COMPLETE:0x8CD5,LINEAR:0x2601,LINK_STATUS:0x8B82,ONE:1,POINTS:0,RENDERBUFFER:0x8D41,RGBA:0x1908,RGBA8:0x8058,SRC_ALPHA:0x0302,STATIC_DRAW:0x88E4,TEXTURE0:0x84C0,TEXTURE_2D:0x0DE1,TEXTURE_MAG_FILTER:0x2800,TEXTURE_MIN_FILTER:0x2801,TEXTURE_WRAP_S:0x2802,TEXTURE_WRAP_T:0x2803,TRIANGLES:4,UNSIGNED_BYTE:0x1401,VERTEX_SHADER:0x8B31};
+let seq=0,events=[];const convert=a=>ArrayBuffer.isView(a)?Array.from(a):a;
+const methods={getShaderParameter:()=>true,getProgramParameter:()=>true,checkFramebufferStatus:()=>C.FRAMEBUFFER_COMPLETE,getError:()=>0,getShaderInfoLog:()=>'',getProgramInfoLog:()=>''};
+const gl=new Proxy(C,{get(o,k){if(k in o)return o[k];return (...a)=>{let out;if(k.startsWith('create')||k==='getUniformLocation')out={h:++seq};events.push([k,a.map(convert),out]);return methods[k]?methods[k](...a):out}}});
+const elements={};const el=id=>elements[id]??={id,hidden:false,style:{},textContent:'',tagName:'DIV',setAttribute(){},querySelector(){return el(id+'.child')},getContext:()=>gl,addEventListener(){},getBoundingClientRect(){return{left:0,top:0,width:W,height:H}}};
+let seed=123456789;const seededMath=Object.create(Math);seededMath.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+const win={addEventListener(){}};const ctx={console,Math:seededMath,Float32Array,performance,document:{getElementById:el,addEventListener(){}},innerWidth:W,innerHeight:H,devicePixelRatio:1,window:win,location:{search:'?test=1'},URLSearchParams,requestAnimationFrame(){},setTimeout,mark:s=>events.push(['snapshot',[s]])};
+vm.createContext(ctx);
+vm.runInContext(script+'\nrender(3.5);mark("menu");start();render(0);mark("start"); for(let i=0;i<Math.ceil(22*60);i++){player.inv=1;update(1/60);updateEffects(1/60)}render(22);mark("play"); for(let i=0;i<Math.ceil(75*60);i++){player.inv=1;update(1/60);updateEffects(1/60)} render(97);mark("boss");explosion(0,1,RED,2.4);explosion(-2.2,-2,CYAN,1.6);updateEffects(.18);render(97.18);mark("explosion");',ctx);
+fs.writeFileSync(output,JSON.stringify({width:W,height:H,events}));console.log('Recorded',events.length,'WebGL calls');

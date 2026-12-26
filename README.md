@@ -19,17 +19,19 @@ Measured on the actual standalone `webgl/index.html` file (including JavaScript,
 
 | Encoding | Bytes | KiB |
 | --- | ---: | ---: |
-| Uncompressed | 42,400 | 41.41 |
-| Gzip (level 9) | 15,889 | 15.52 |
-| Brotli (quality 11) | 13,987 | 13.66 |
+| Uncompressed | 49,892 | 48.72 |
+| Gzip (level 9) | 18,885 | 18.44 |
+| Brotli (quality 11) | 16,587 | 16.20 |
 
 These are local compression measurements, not measured network transfer sizes. The optional root redirect is excluded. No external libraries, fonts, images, audio assets, WASM, packages or build step are needed.
 
 ## Implementation
 
 - Native WebGL 2.0 with GLSL ES 3.00 shaders
-- Procedurally generated 3D meshes and shader-based nebula, gas giant and stars
-- GPU instancing, flat-lit meshes, additive particle sprites and two-pass half-resolution bloom
+- Third-person perspective camera with responsive field of view, lateral tracking and flight streaks
+- Procedurally generated 3D meshes, metallic surfaces with analytic environment reflections, textured rocky asteroids, and shader-based nebula, gas giant and stars
+- GPU instancing, dynamic local light from explosions and weapons, emissive particle sprites, multi-stage explosions and two-pass half-resolution bloom with edge-aware post-process antialiasing
+- Reflections are analytic approximations, not ray tracing or scene-reflection buffers; asteroid scenery is decorative
 - Variable-resolution rendering capped at 1.6× device pixel ratio and 1600 px on the longest edge
 - Three escalating waves, auto-fire with limited aim assist, weapon progression, energy and healing pickups, final boss
 - Game logic, collision detection and UI implemented in plain JavaScript and HTML/CSS
@@ -46,6 +48,17 @@ node benchmark/smoke.cjs
 ```
 
 The smoke test exercises the JavaScript simulation using mocked WebGL/DOM calls; it does not verify shader compilation, real rendering or GPU performance. The game also exposes an opt-in browser test hook at `?test=1`.
+
+### Optional native shader/render validation
+
+On Linux with Mesa EGL/GLES 3 and Python Pillow installed:
+
+```sh
+node benchmark/native-capture.cjs webgl/index.html /tmp/nebula-gl-events.json 1280 720
+python benchmark/native-render.py /tmp/nebula-gl-events.json /tmp/nebula-native
+```
+
+The capture script records WebGL calls from the original game scripts, including the mesh buffers, textures, shaders and draw calls. The native replay compiles/links GLSL ES shaders and renders menu, launch, gameplay, boss and explosion scenes into an EGL pbuffer. It is a rendering smoke test, not a browser compatibility or performance test. Both 1280×720 and 390×844 passed on Mesa llvmpipe OpenGL ES 3.2, with no GL errors. These optional scripts and their dependencies are not part of the standalone game. The cloud browser does not expose WebGL 2.0; real-device browser testing remains pending.
 
 ## Benchmark methodology
 
